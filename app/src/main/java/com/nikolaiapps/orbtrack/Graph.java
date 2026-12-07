@@ -1104,7 +1104,13 @@ public class Graph extends View
 
     private void drawLinePoints(Canvas canvas, Paint brush, List<Double> yDrawPoints, float[] lineDrawPoints, List<Double> yDrawPointsBottom, float[] lineDrawPointsBottom)
     {
-        int dataCount = (xPoints != null ? xPoints.size() : 0);
+        List<Double> xDrawPoints;
+        synchronized(this)
+        {
+            xDrawPoints = (xPoints != null ? new ArrayList<>(xPoints) : null);
+        }
+
+        int dataCount = (xDrawPoints != null ? xDrawPoints.size() : 0);
         int lineCount = (lineDrawPoints != null ? lineDrawPoints.length : 0);
         int yPointCount = (yDrawPoints != null ? yDrawPoints.size() : 0);
         boolean usingFillColors = (fillColors != null);
@@ -1147,7 +1153,7 @@ public class Graph extends View
                 }
 
                 //get current axis values and color
-                x = getScaledX(xPoints.get(index));
+                x = getScaledX(xDrawPoints.get(index));
                 y = getScaledY(yDrawPoints.get(index));
                 if(usingYBottom)
                 {
@@ -1213,7 +1219,7 @@ public class Graph extends View
                 for(index = dataCount - 1; index >= 0; index--)
                 {
                     //get current axis values
-                    x = getScaledX(xPoints.get(index));
+                    x = getScaledX(xDrawPoints.get(index));
                     y = getScaledY(yDrawPointsBottom.get(index));
 
                     //move to previous point in path
@@ -1247,14 +1253,14 @@ public class Graph extends View
                     y = yDrawPoints.get(index);
                     if(y >= showDataTitlesMinYValue)
                     {
-                        drawXText((showDataImages ? linePointsImages[index] : null), getYValueString(y), getScaledX(xPoints.get(index)), (int)getScaledY(y), canvas, brush);
+                        drawXText((showDataImages ? linePointsImages[index] : null), getYValueString(y), getScaledX(xDrawPoints.get(index)), (int)getScaledY(y), canvas, brush);
                     }
                     if(lineDrawPointsBottom != null && yDrawPointsBottom != null)
                     {
                         y = yDrawPointsBottom.get(index);
                         if(y >= showDataTitlesMinYValue)
                         {
-                            drawXText(getYValueString(y), getScaledX(xPoints.get(index)), (int)getScaledY(y) + yValueHeight, canvas, brush);
+                            drawXText(getYValueString(y), getScaledX(xDrawPoints.get(index)), (int)getScaledY(y) + yValueHeight, canvas, brush);
                         }
                     }
                 }
